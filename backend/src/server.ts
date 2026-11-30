@@ -9,6 +9,7 @@ import authRoutes from "./routes/authRoutes";
 import appointmentRoutes from "./routes/appointmentRoutes";
 import { protect } from "./middleware/authMiddleware";
 import { sendReminders } from "./controllers/appointmentController";
+import mongoose from "mongoose";
 
 dotenv.config();
 connectDB();
@@ -38,8 +39,13 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-app.get("/health", (req: any, res: any) => {
-  res.json({ status: "ok" });
+app.get("/health", async (req: any, res: any) => {
+  try {
+    await mongoose.connection.db?.admin().ping(); // talks to MongoDB
+    res.json({ status: "ok", db: "connected" });
+  } catch (err) {
+    res.status(503).json({ status: "error", db: "disconnected" });
+  }
 });
 
 app.use("/api/auth", authRoutes);
